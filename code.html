@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hirgal Groups (HRG) — App</title>
+  <meta name="theme-color" content="#050505" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Hirgal%20Groups%20(HRG)%22%2C%22short_name%22%3A%22HRG%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23050505%22%2C%22theme_color%22%3A%22%23facc15%22%7D" />
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #0e0e0e;
+      --card: #151515;
+      --border: rgba(250, 204, 21, 0.24);
+      --yellow: #facc15;
+      --yellow-hover: #fde047;
+      --text: #f9fafb;
+      --muted: #b8b8b8;
+      --ok: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 88px;
+    }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(5, 5, 5, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .logo {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--yellow); color: #050505;
+      display: grid; place-items: center; font-weight: 900; font-size: 14px;
+    }
+    .brand h1 { margin: 0; font-size: 17px; color: var(--yellow); }
+    .brand span { font-size: 11px; color: var(--muted); }
+    .hdr-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .btn {
+      background: var(--yellow); color: #050505; border: none;
+      padding: 9px 14px; border-radius: 8px; font-weight: 800; font-size: 13px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .btn:hover { background: var(--yellow-hover); }
+    .btn-dark {
+      background: var(--card); color: var(--yellow);
+      border: 1px solid var(--border);
+    }
+    .btn-dark:hover { background: #202020; }
+    .btn-sm { padding: 7px 11px; font-size: 12px; }
+    .btn-full { width: 100%; padding: 12px; font-size: 14px; }
+
+    /* Layout */
+    main { max-width: 1080px; margin: 0 auto; padding: 18px; }
+    .page { display: none; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    .hero {
+      background: linear-gradient(135deg, #161408 0%, #0a0a0a 100%);
+      border: 1px solid var(--yellow);
+      border-radius: 16px; padding: 22px; margin-bottom: 18px;
+    }
+    .hero h2 { margin: 0 0 8px; color: var(--yellow); font-size: 23px; }
+    .hero p { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+
+    .section-title { margin: 20px 0 12px; font-size: 19px; color: var(--yellow); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .card.clickable { cursor: pointer; }
+    .card.clickable:hover { border-color: var(--yellow); }
+    .card h3 { margin: 0 0 6px; font-size: 16px; color: #fff; }
+    .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    .stat {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .stat .num { font-size: 24px; font-weight: 900; color: var(--yellow); }
+    .stat .lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .tag {
+      display: inline-block; background: rgba(250, 204, 21, 0.16); color: var(--yellow);
+      border: 1px solid rgba(250, 204, 21, 0.35); font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .price { font-size: 17px; font-weight: 800; color: var(--yellow); }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+    .toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    input, select, textarea {
+      width: 100%; background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+      font-size: 14px; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--yellow); }
+    .toolbar input { flex: 1; min-width: 180px; }
+    .toolbar select { width: auto; min-width: 140px; }
+
+    .form-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; max-width: 680px;
+    }
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 13px; color: var(--yellow); margin-bottom: 5px; font-weight: 600; }
+
+    .req-box {
+      background: #0a0a0a; border-left: 3px solid var(--yellow);
+      padding: 8px 10px; border-radius: 6px; font-size: 12px; color: #e5e7eb; margin-top: 8px;
+    }
+
+    /* Bottom Nav */
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 65;
+      background: #050505; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 7px 4px 10px;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11px; font-weight: 700; cursor: pointer; padding: 6px 8px; border-radius: 9px; flex: 1;
+    }
+    .nav-btn.active { background: var(--yellow); color: #050505; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.82);
+      display: none; place-items: center; padding: 14px; overflow-y: auto;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface); border: 2px solid var(--yellow); border-radius: 16px;
+      width: 100%; max-width: 520px; padding: 20px; max-height: 92vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { margin: 0; color: var(--yellow); font-size: 17px; }
+    .close-btn { background: none; border: none; color: var(--yellow); font-size: 24px; cursor: pointer; }
+
+    /* RASIID JAALE AH OO FAR MADOOW KU QORAN YAHAY */
+    .receipt-yellow {
+      background: #facc15;
+      color: #050505;
+      border: 3px dashed #050505;
+      border-radius: 14px;
+      padding: 20px;
+      font-weight: 600;
+    }
+    .receipt-yellow h3, .receipt-yellow h4, .receipt-yellow p, .receipt-yellow div, .receipt-yellow strong, .receipt-yellow span {
+      color: #050505 !important;
+    }
+    .receipt-top {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      border-bottom: 2px solid #050505; padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .receipt-line { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed rgba(5,5,5,0.35); font-size: 13px; }
+    .receipt-congrats {
+      background: #050505; color: #facc15 !important;
+      padding: 10px 12px; border-radius: 8px; margin-top: 12px; font-size: 13px; font-weight: 700;
+    }
+
+    .toast {
+      position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+      background: var(--yellow); color: #050505; padding: 10px 16px;
+      border-radius: 8px; font-size: 13px; font-weight: 800;
+      display: none; z-index: 150;
+    }
+    .toast.show { display: block; }
+
+    .list-item {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 13px;
+    }
+
+    @media print {
+      header, nav, .modal-head, .no-print, .toast { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .modal-backdrop { position: static; background: none; display: block !important; padding: 0; }
+      .modal { border: none; max-width: 100%; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand" onclick="go('home')">
+      <div class="logo">HRG</div>
+      <div>
+        <h1>Hirgal Groups</h1>
+        <span>Market • Jobs • Skills • Biz • Account</span>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="btn btn-dark btn-sm" id="accountBtn" onclick="openAccountModal()">👤 Akoon / Login</button>
+      <button class="btn btn-sm" id="installBtn">📲 Install</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="page-home" class="page active">
+      <div class="hero">
+        <h2>Hirgal Groups (HRG) — Platform Dhammaystiran</h2>
+        <p>Dalbo alaabta Market-ka, codso shaqo adigoo xaraysanaya CV-gaaga, diiwaangeli ganacsigaaga maalinlaha ah, baro Skills (Online & Offline), la socod Dashboard-kaaga, helna rasiid jaale ah oo aad Save dhihi karto.</p>
+        <div class="row">
+          <div class="row">
+            <button class="btn" onclick="go('market')">Fur Market</button>
+            <button class="btn btn-dark" onclick="go('skills')">Skills & Colleges</button>
+            <button class="btn btn-dark" onclick="go('biz')">Diiwaangeli Ganacsi</button>
+          </div>
+          <button class="btn btn-dark" onclick="go('dashboard')">📊 Dashboard</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="card clickable" onclick="go('market')">
+          <div><span class="tag">MARKET</span><h3>Suuqa & Adeegyada</h3><p>Dalbo adeegyo iyo alaab; rasiid jaale ah ayaa isla markiiba laguu jarayaa.</p></div>
+          <span style="color:var(--yellow);font-weight:700;font-size:13px;">Gal Market →</span>
+        </div>
+        <div class="card clickable" onclick="go('jobs')">
+          <div><span class="tag">JOBS + CV</span><h3>Shaqooyinka & CV</h3><p>Xaraysan CV-gaaga iyo xogtaada markaad dalbanayso shaqada.</p></div>
+          <span style="color:var(--yellow);font-weight:700;font-size:13px;">Gal Jobs →</span>
+        </div>
+        <div class="card clickable" onclick="go('skills')">
+          <div><span class="tag">SKILLS</span><h3>Macallimiinta & Colleges</h3><p>Online & Offline courses, qiimaha, shuruudaha, lacag-bixinta, iyo rasiid goorta class-ka la imaanayo.</p></div>
+          <span style="color:var(--yellow);font-weight:700;font-size:13px;">Gal Skills →</span>
+        </div>
+        <div class="card clickable" onclick="go('biz')">
+          <div><span class="tag">GANACSI</span><h3>Diiwaangelinta Ganacsiyada</h3><p>Diiwaangeli ganacsiyada maalinlaha ah iyo cid kasta oo adeegga HRG ku shaqo leh.</p></div>
+          <span style="color:var(--yellow);font-weight:700;font-size:13px;">Diiwaangeli →</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MARKET -->
+    <section id="page-market" class="page">
+      <h2 class="section-title">HRG Market</h2>
+      <div class="toolbar">
+        <input type="text" id="mSearch" placeholder="Raadi badeeco ama adeeg..." oninput="renderMarket()" />
+        <select id="mCat" onchange="renderMarket()">
+          <option value="all">Dhammaan</option>
+          <option value="Tiknoolajiyad">Tiknoolajiyad</option>
+          <option value="Adeeg">Adeegyo</option>
+          <option value="Dharka">Dharka</option>
+        </select>
+      </div>
+      <div class="grid" id="marketGrid"></div>
+    </section>
+
+    <!-- JOBS -->
+    <section id="page-jobs" class="page">
+      <h2 class="section-title">Fursadaha Shaqo & Xaraysiga CV-ga</h2>
+      <div class="grid" id="jobsGrid"></div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="page-skills" class="page">
+      <h2 class="section-title">Skills — Macallimiinta, Colleges (Online & Offline)</h2>
+      <div class="toolbar">
+        <select id="skillMode" onchange="renderSkills()">
+          <option value="all">Online & Offline (Dhammaan)</option>
+          <option value="Online">Online</option>
+          <option value="Offline">Offline</option>
+        </select>
+        <input type="text" id="skillSearch" placeholder="Raadi koorso, macallin, ama college..." oninput="renderSkills()" />
+      </div>
+      <div class="grid" id="skillsGrid"></div>
+    </section>
+
+    <!-- BUSINESS REGISTRATION -->
+    <section id="page-biz" class="page">
+      <h2 class="section-title">Diiwaangelinta Ganacsiyada Maalinlaha ah & Shaqaalaha/Adeegayaasha</h2>
+      <div class="form-box">
+        <form onsubmit="registerBusiness(event)">
+          <div class="field">
+            <label>Magaca Ganacsiga / Company-ga</label>
+            <input type="text" id="bizName" required placeholder="Tusaale: Nugaal Trading" />
+          </div>
+          <div class="field">
+            <label>Nooca Diiwaangelinta</label>
+            <select id="bizRole">
+              <option>Ganacsi Maalinle ah (Daily Business)</option>
+              <option>Adeeg Bixiye / Contractor</option>
+              <option>Macallin / College Partner</option>
+              <option>Shaqaale / Partner HRG</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Adeegga uu Company-gu bixiyo & Cid kasta oo ku shaqo leh</label>
+            <textarea id="bizService" rows="3" required placeholder="Sharax adeegga, waqtiga shaqada, iyo cid kasta oo ku shaqo leh..."></textarea>
+          </div>
+          <div class="field">
+            <label>Taleefan / WhatsApp & Goobta</label>
+            <input type="text" id="bizContact" required placeholder="+252 90 ... • Garowe" />
+          </div>
+          <button type="submit" class="btn btn-full">Diiwaangeli & Jar Rasiid Jaale ah</button>
+        </form>
+      </div>
+      <h3 class="section-title">Ganacsiyada & Xubnaha la Diiwaangeliyay</h3>
+      <div id="bizList"></div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section id="page-dashboard" class="page">
+      <h2 class="section-title">Dashboard — Waxqabadkaaga & Rasiidada</h2>
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="grid">
+        <div class="card">
+          <h3>Akoonkaaga</h3>
+          <p id="accSummary">Weli akoon lama samayn. Riix "Akoon / Login" si aad u samaysato.</p>
+          <button class="btn btn-sm" onclick="openAccountModal()">Maamul Akoonka</button>
+        </div>
+        <div class="card">
+          <h3>CV-gaaga Kaydsan</h3>
+          <p id="cvSummary">CV lama xaraysan weli.</p>
+          <button class="btn btn-dark btn-sm" onclick="go('jobs')">Tag Jobs si aad u xaraysato</button>
+        </div>
+      </div>
+      <h3 class="section-title">Rasiidadaadii (Receipts — Jaale)</h3>
+      <div id="receiptsHistory"></div>
+    </section>
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-page="home" onclick="go('home')">🏠<span>Home</span></button>
+    <button class="nav-btn" data-page="market" onclick="go('market')">🛍️<span>Market</span></button>
+    <button class="nav-btn" data-page="jobs" onclick="go('jobs')">💼<span>Jobs</span></button>
+    <button class="nav-btn" data-page="skills" onclick="go('skills')">🎓<span>Skills</span></button>
+    <button class="nav-btn" data-page="biz" onclick="go('biz')">🏢<span>Biz</span></button>
+    <button class="nav-btn" data-page="dashboard" onclick="go('dashboard')">📊<span>Dash</span></button>
+  </nav>
+
+  <!-- ACTION MODAL (Market / Jobs + CV / Skills Enroll & Payment) -->
+  <div class="modal-backdrop" id="actionModal" onclick="if(event.target===this) closeModal('actionModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="actTitle">Codsi</h3>
+        <button class="close-btn" onclick="closeModal('actionModal')">×</button>
+      </div>
+      <form onsubmit="submitAction(event)">
+        <input type="hidden" id="actKind" />
+        <input type="hidden" id="actItem" />
+        <input type="hidden" id="actAmount" />
+        <input type="hidden" id="actClassTime" />
+
+        <div class="field">
+          <label>Magacaaga oo buuxa</label>
+          <input type="text" id="actName" required />
+        </div>
+        <div class="field">
+          <label>Taleefan / Email</label>
+          <input type="text" id="actPhone" required placeholder="+252 90 ... / email" />
+        </div>
+
+        <div id="cvSection" style="display:none;">
+          <div class="field">
+            <label>Xaraysan CV-gaaga (Fayl PDF/DOCX ama Qoraal)</label>
+            <input type="file" id="cvFile" accept=".pdf,.doc,.docx,.txt" />
+            <textarea id="cvText" rows="4" placeholder="Ku qor ama ku dheji CV-gaaga, xirfadahaaga, iyo waayo-aragnimadaada..." style="margin-top:8px;"></textarea>
+          </div>
+        </div>
+
+        <div id="paySection" style="display:none;">
+          <div class="field">
+            <label>Habka Lacag-bixinta (Lacagta: <span id="payAmtLabel"></span>)</label>
+            <select id="payMethod">
+              <option>SAHAL (090-000-0000)</option>
+              <option>eDahab (065-000-0000)</option>
+              <option>Card / Bank Transfer</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Lambarka / Tixraaca Bixinta</label>
+            <input type="text" id="payRef" required placeholder="Tusaale: TXN-88421" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Fariin / Faahfaahin</label>
+          <textarea id="actNote" rows="2" placeholder="Faahfaahin dheeraad ah..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-full" id="actSubmitBtn">Gudbi & Jar Rasiid Jaale</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL (JAALE + FAR MADOOW + SAVE) -->
+  <div class="modal-backdrop" id="receiptModal" onclick="if(event.target===this) closeModal('receiptModal')">
+    <div class="modal">
+      <div class="modal-head no-print">
+        <h3>Rasiidkaaga HRG</h3>
+        <button class="close-btn" onclick="closeModal('receiptModal')">×</button>
+      </div>
+      <div id="receiptContent" class="receipt-yellow"></div>
+      <div class="row no-print" style="margin-top:14px;">
+        <button class="btn btn-full" id="saveReceiptBtn" onclick="saveCurrentReceipt()">💾 Save</button>
+        <button class="btn btn-dark btn-full" onclick="window.print()">🖨️ Print / PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT MODAL -->
+  <div class="modal-backdrop" id="accountModal" onclick="if(event.target===this) closeModal('accountModal')">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Sameyso / Cusboonaysii Akoon</h3>
+        <button class="close-btn" onclick="closeModal('accountModal')">×</button>
+      </div>
+      <form onsubmit="saveAccount(event)">
+        <div class="field">
+          <label>Magaca</label>
+          <input type="text" id="accName" required />
+        </div>
+        <div class="field">
+          <label>Doorkaaga</label>
+          <select id="accRole">
+            <option>Arday (Student)</option>
+            <option>Shaqo-doon (Job Seeker)</option>
+            <option>Ganacsade (Business Owner)</option>
+            <option>Macallin / College</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Email ama Taleefan</label>
+          <input type="text" id="accContact" required />
+        </div>
+        <button type="submit" class="btn btn-full">Kaydi Akoonka</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORE_KEY = 'HRG_FULL_DB_V1';
+    const DEFAULT_DB = {
+      account: null,
+      cv: null,
+      businesses: [
+        { name: 'HRG Garowe Hub', role: 'Ganacsi Maalinle ah', service: 'Adeegga Market, Jobs, Skills & Start', contact: '+252 90 000000 • Garowe', date: '2026-12-25' }
+      ],
+      receipts: []
+    };
+
+    let DB = loadDB();
+    let currentReceipt = null;
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        return raw ? { ...DEFAULT_DB, ...JSON.parse(raw) } : { ...DEFAULT_DB };
+      } catch { return { ...DEFAULT_DB }; }
+    }
+    function saveDB() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(DB));
+      renderDashboard();
+      updateAccountBtn();
+    }
+
+    const MARKET_ITEMS = [
+      { title: 'Laptop Dell Latitude (Business)', cat: 'Tiknoolajiyad', price: '$320', desc: 'Ku habboon ardayda, xisaabinta, iyo shaqada xafiiska.' },
+      { title: 'Uniform & Branded T-Shirts', cat: 'Dharka', price: '$18', desc: 'Dhar tayo leh oo lagu daabacay magaca shirkaddaada.' },
+      { title: 'Website & PWA Package', cat: 'Tiknoolajiyad', price: '$150', desc: 'App degdeg ah oo GitHub Pages / mobile loogu shubto.' },
+      { title: 'Business Plan & Audit', cat: 'Adeeg', price: '$90', desc: 'Qorshe ganacsi iyo hubinta xisaabaadka.' }
+    ];
+
+    const JOB_ITEMS = [
+      { title: 'Financial Accountant', loc: 'Garowe • Full-time', desc: 'Xisaab-xirka maalinlaha ah, SYD/depreciation, iyo warbixin.' },
+      { title: 'Data & Sales Coordinator', loc: 'Garowe • Hybrid', desc: 'Diiwaangelinta macaamiisha, Excel analytics, iyo iibka.' },
+      { title: 'Digital Content Creator', loc: 'Remote • Part-time', desc: 'Qoraalka muuqaallada, thumbnails, iyo suuq-geynta.' }
+    ];
+
+    const SKILL_ITEMS = [
+      {
+        title: 'Practical Financial Accounting',
+        teacher: 'Macallin Cabdiqaadir Warsame',
+        college: 'Frontier Business Institute',
+        mode: 'Offline',
+        fee: '$60',
+        classTime: 'Sabti–Arbaco • 08:30 AM (Garowe Campus)',
+        reqs: 'Laptop ama buug xisaabeed, aqoon aasaasi ah oo Excel, iyo xaadirid 85%.'
+      },
+      {
+        title: 'Data Analysis & Excel Mastery',
+        teacher: 'Macallin Hodan Maxamed',
+        college: 'Horn Digital College',
+        mode: 'Online',
+        fee: '$45',
+        classTime: 'Axad–Khamiis • 04:00 PM (Zoom / Live Portal)',
+        reqs: 'Internet deggan, Excel/Google Sheets, iyo dhammaystirka 3 mashruuc.'
+      },
+      {
+        title: 'AI & Prompt Engineering',
+        teacher: 'Macallin Yuusuf Nuur',
+        college: 'Garowe Tech Academy',
+        mode: 'Online',
+        fee: '$40',
+        classTime: 'Isniin & Arbaco • 06:00 PM (Online Lab)',
+        reqs: 'Akoon email ah iyo la-shaqaynta laylisyda toddobaadlaha ah.'
+      },
+      {
+        title: 'Project Management (CDC Track)',
+        teacher: 'Macallin Sacdiya Cali',
+        college: 'Frontier CDC',
+        mode: 'Offline',
+        fee: '$75',
+        classTime: 'Sabti & Khamiis • 10:00 AM (Hall B)',
+        reqs: 'CV kooban, ka-qaybgalka kooxda, iyo soo-bandhigidda qorshe kooban.'
+      }
+    ];
+
+    function go(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderMarket() {
+      const q = document.getElementById('mSearch').value.toLowerCase();
+      const cat = document.getElementById('mCat').value;
+      const items = MARKET_ITEMS.filter(i => (cat === 'all' || i.cat === cat) && (i.title.toLowerCase().includes(q) || i.desc.toLowerCase().includes(q)));
+      document.getElementById('marketGrid').innerHTML = items.map(i => `
+        <div class="card">
+          <div><span class="tag">${i.cat}</span><h3>${i.title}</h3><p>${i.desc}</p></div>
+          <div class="row">
+            <span class="price">${i.price}</span>
+            <button class="btn btn-sm" onclick="openAction('market','${esc(i.title)}','${i.price}','Delivery / Pickup')">Dalbo</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderJobs() {
+      document.getElementById('jobsGrid').innerHTML = JOB_ITEMS.map(j => `
+        <div class="card">
+          <div><span class="tag">${j.loc}</span><h3>${j.title}</h3><p>${j.desc}</p></div>
+          <button class="btn btn-sm" onclick="openAction('job','${esc(j.title)}','Bilaash (CV Required)','HR Interview Schedule')">Codso & Xaraysan CV</button>
+        </div>
+      `).join('');
+    }
+
+    function renderSkills() {
+      const mode = document.getElementById('skillMode').value;
+      const q = document.getElementById('skillSearch').value.toLowerCase();
+      const items = SKILL_ITEMS.filter(s => (mode === 'all' || s.mode === mode) && (`${s.title} ${s.teacher} ${s.college}`.toLowerCase().includes(q)));
+      document.getElementById('skillsGrid').innerHTML = items.map(s => `
+        <div class="card">
+          <div>
+            <span class="tag">${s.mode} • ${s.college}</span>
+            <h3>${s.title}</h3>
+            <p><strong>Macallin:</strong> ${s.teacher}</p>
+            <p><strong>Waqtiga Class-ka:</strong> ${s.classTime}</p>
+            <div class="req-box"><strong>Shuruudaha Macallinka/College:</strong> ${s.reqs}</div>
+          </div>
+          <div class="row">
+            <span class="price">${s.fee}</span>
+            <button class="btn btn-sm" onclick="openAction('skill','${esc(s.title)}','${s.fee}','${esc(s.classTime)}','${esc(s.college)}','${esc(s.reqs)}')">Isdiiwaangeli & Bixi</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openAction(kind, item, amount, classTime, college = '', reqs = '') {
+      document.getElementById('actKind').value = kind;
+      document.getElementById('actItem').value = item;
+      document.getElementById('actAmount').value = amount;
+      document.getElementById('actClassTime').value = classTime;
+      document.getElementById('actTitle').textContent = `${item} (${amount})`;
+
+      document.getElementById('cvSection').style.display = kind === 'job' ? 'block' : 'none';
+      document.getElementById('paySection').style.display = (kind === 'market' || kind === 'skill') ? 'block' : 'none';
+      document.getElementById('payAmtLabel').textContent = amount;
+      document.getElementById('payRef').required = (kind === 'market' || kind === 'skill');
+
+      if (DB.account) {
+        document.getElementById('actName').value = DB.account.name || '';
+        document.getElementById('actPhone').value = DB.account.contact || '';
+      }
+      if (kind === 'job' && DB.cv) {
+        document.getElementById('cvText').value = DB.cv.text || '';
+      }
+      document.getElementById('actionModal').dataset.college = college;
+      document.getElementById('actionModal').dataset.reqs = reqs;
+      document.getElementById('actionModal').classList.add('open');
+    }
+
+    function submitAction(e) {
+      e.preventDefault();
+      const kind = document.getElementById('actKind').value;
+      const item = document.getElementById('actItem').value;
+      const amount = document.getElementById('actAmount').value;
+      const classTime = document.getElementById('actClassTime').value;
+      const name = document.getElementById('actName').value.trim();
+      const phone = document.getElementById('actPhone').value.trim();
+      const note = document.getElementById('actNote').value.trim();
+      const college = document.getElementById('actionModal').dataset.college || '';
+      const reqs = document.getElementById('actionModal').dataset.reqs || '';
+
+      let cvInfo = '';
+      if (kind === 'job') {
+        const file = document.getElementById('cvFile').files[0];
+        const cvText = document.getElementById('cvText').value.trim();
+        DB.cv = { fileName: file ? file.name : 'CV-Qoraal.txt', text: cvText, savedAt: new Date().toLocaleString() };
+        cvInfo = DB.cv.fileName;
+      }
+
+      const payMethod = document.getElementById('payMethod').value;
+      const payRef = document.getElementById('payRef').value.trim();
+
+      const receipt = {
+        id: 'HRG-' + Math.floor(100000 + Math.random() * 900000),
+        date: new Date().toLocaleString(),
+        kind,
+        item,
+        amount,
+        name,
+        phone,
+        payMethod: kind === 'job' ? 'CV Application' : payMethod,
+        payRef: payRef || 'N/A',
+        cvInfo,
+        college,
+        reqs,
+        classTime,
+        note,
+        congrats: kind === 'skill'
+          ? `Hambalyo ${name}! Waa laguu aqbalay koorso-barashada (${item}). Waxaad class-ka imaanaysaa: ${classTime}.`
+          : `Hambalyo ${name}! Dalabkaaga/Codsigaaga waa la xaqiijiyay.`
+      };
+
+      DB.receipts.unshift(receipt);
+      saveDB();
+      closeModal('actionModal');
+      e.target.reset();
+      showReceipt(receipt);
+      toast('Rasiid jaale ah ayaa laguu jaray!');
+    }
+
+    function registerBusiness(e) {
+      e.preventDefault();
+      const biz = {
+        name: document.getElementById('bizName').value.trim(),
+        role: document.getElementById('bizRole').value,
+        service: document.getElementById('bizService').value.trim(),
+        contact: document.getElementById('bizContact').value.trim(),
+        date: new Date().toLocaleDateString()
+      };
+      DB.businesses.unshift(biz);
+      const receipt = {
+        id: 'HRG-BIZ-' + Math.floor(1000 + Math.random() * 9000),
+        date: new Date().toLocaleString(),
+        kind: 'biz',
+        item: `Diiwaangelinta Ganacsiga: ${biz.name}`,
+        amount: 'Diiwaangashan',
+        name: biz.name,
+        phone: biz.contact,
+        payMethod: biz.role,
+        payRef: 'BIZ-REG',
+        cvInfo: '',
+        college: '',
+        reqs: biz.service,
+        classTime: 'Maalinle / Active',
+        note: biz.service,
+        congrats: `Hambalyo! Ganacsiga ${biz.name} waa la diiwaangeliyay.`
+      };
+      DB.receipts.unshift(receipt);
+      saveDB();
+      renderBusinesses();
+      e.target.reset();
+      showReceipt(receipt);
+      toast('Ganacsiga waa la diiwaangeliyay!');
+    }
+
+    function renderBusinesses() {
+      document.getElementById('bizList').innerHTML = DB.businesses.map(b => `
+        <div class="list-item">
+          <div class="row"><strong>${b.name}</strong><span class="tag">${b.role}</span></div>
+          <p style="margin:6px 0;color:#d1d5db;">${b.service}</p>
+          <small style="color:#9ca3af;">${b.contact} • ${b.date}</small>
+        </div>
+      `).join('');
+    }
+
+    function showReceipt(r) {
+      currentReceipt = r;
+      document.getElementById('receiptContent').innerHTML = `
+        <div class="receipt-top">
+          <div>
+            <h3 style="margin:0;font-size:20px;">HIRGAL GROUPS (HRG)</h3>
+            <small>Rasiid Rasmi ah • Official Receipt</small>
+          </div>
+          <div style="text-align:right;">
+            <strong>#${r.id}</strong><br/>
+            <small>${r.date}</small>
+          </div>
+        </div>
+        <div class="receipt-line"><span>Magaca</span><strong>${r.name}</strong></div>
+        <div class="receipt-line"><span>Xiriirka</span><strong>${r.phone}</strong></div>
+        <div class="receipt-line"><span>Adeegga / Item</span><strong>${r.item}</strong></div>
+        ${r.college ? `<div class="receipt-line"><span>College / Macallin</span><strong>${r.college}</strong></div>` : ''}
+        <div class="receipt-line"><span>Lacagta / Status</span><strong>${r.amount}</strong></div>
+        <div class="receipt-line"><span>Habka / Tixraac</span><strong>${r.payMethod} (${r.payRef})</strong></div>
+        ${r.cvInfo ? `<div class="receipt-line"><span>CV-ga la xaraystay</span><strong>${r.cvInfo}</strong></div>` : ''}
+        ${r.classTime ? `<div class="receipt-line"><span>Goorta Class-ka</span><strong>${r.classTime}</strong></div>` : ''}
+        ${r.reqs ? `<div class="receipt-line"><span>Shuruudaha / Faahfaahin</span><strong>${r.reqs}</strong></div>` : ''}
+        <div class="receipt-congrats">${r.congrats}</div>
+      `;
+      document.getElementById('receiptModal').classList.add('open');
+    }
+
+    function saveCurrentReceipt() {
+      if (!currentReceipt) return;
+      const lines = [
+        'HIRGAL GROUPS (HRG) - RASIID',
+        `ID: ${currentReceipt.id}`,
+        `Taariikh: ${currentReceipt.date}`,
+        `Magaca: ${currentReceipt.name}`,
+        `Xiriirka: ${currentReceipt.phone}`,
+        `Adeegga: ${currentReceipt.item}`,
+        `Lacagta: ${currentReceipt.amount}`,
+        `Habka: ${currentReceipt.payMethod} (${currentReceipt.payRef})`,
+        currentReceipt.cvInfo ? `CV: ${currentReceipt.cvInfo}` : '',
+        currentReceipt.classTime ? `Class Time: ${currentReceipt.classTime}` : '',
+        currentReceipt.reqs ? `Shuruudaha: ${currentReceipt.reqs}` : '',
+        currentReceipt.congrats
+      ].filter(Boolean).join('\n');
+
+      const blob = new Blob([lines], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Rasiid-${currentReceipt.id}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Rasiidka waa la Save gareeyay!');
+    }
+
+    function openAccountModal() {
+      if (DB.account) {
+        document.getElementById('accName').value = DB.account.name || '';
+        document.getElementById('accRole').value = DB.account.role || 'Arday (Student)';
+        document.getElementById('accContact').value = DB.account.contact || '';
+      }
+      document.getElementById('accountModal').classList.add('open');
+    }
+
+    function saveAccount(e) {
+      e.preventDefault();
+      DB.account = {
+        name: document.getElementById('accName').value.trim(),
+        role: document.getElementById('accRole').value,
+        contact: document.getElementById('accContact').value.trim()
+      };
+      saveDB();
+      closeModal('accountModal');
+      toast('Akoonkaaga waa la kaydiyay!');
+    }
+
+    function updateAccountBtn() {
+      document.getElementById('accountBtn').textContent = DB.account ? `👤 ${DB.account.name}` : '👤 Akoon / Login';
+    }
+
+    function renderDashboard() {
+      const orders = DB.receipts.filter(r => r.kind === 'market').length;
+      const jobs = DB.receipts.filter(r => r.kind === 'job').length;
+      const skills = DB.receipts.filter(r => r.kind === 'skill').length;
+
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="stat"><div class="num">${DB.receipts.length}</div><div class="lbl">Wadarta Rasiidada</div></div>
+        <div class="stat"><div class="num">${orders}</div><div class="lbl">Dalabaadka Market</div></div>
+        <div class="stat"><div class="num">${jobs}</div><div class="lbl">Codsiyada Shaqo</div></div>
+        <div class="stat"><div class="num">${skills}</div><div class="lbl">Skills Enrolled</div></div>
+      `;
+
+      document.getElementById('accSummary').textContent = DB.account
+        ? `${DB.account.name} • ${DB.account.role} • ${DB.account.contact}`
+        : 'Weli akoon lama samayn.';
+
+      document.getElementById('cvSummary').textContent = DB.cv
+        ? `Fayl: ${DB.cv.fileName} (${DB.cv.savedAt})`
+        : 'CV lama xaraysan weli.';
+
+      document.getElementById('receiptsHistory').innerHTML = DB.receipts.length ? DB.receipts.map((r, idx) => `
+        <div class="list-item">
+          <div class="row">
+            <strong>#${r.id} — ${r.item}</strong>
+            <button class="btn btn-sm" onclick="showReceipt(DB.receipts[${idx}])">Fur Rasiidka</button>
+          </div>
+          <small style="color:#9ca3af;">${r.amount} • ${r.date}</small>
+        </div>
+      `).join('') : '<p style="color:#9ca3af;">Weli rasiid lama jarin.</p>';
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+    function esc(s) { return String(s).replace(/'/g, "\\'"); }
+
+    let deferredPrompt;
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; }
+      else toast('Chrome/Safari Menu → Add to Home Screen');
+    });
+
+    renderMarket();
+    renderJobs();
+    renderSkills();
+    renderBusinesses();
+    renderDashboard();
+    updateAccountBtn();
+  </script>
+</body>
+</html>
